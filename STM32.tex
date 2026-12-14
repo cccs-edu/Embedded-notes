@@ -1,0 +1,34 @@
+\section{STM32 architecture}
+STM32 is a family of 32-bit microcontrollers, a microcontroller is a small chip that store code and also executes it
+\subsection{Components of a MicroController}
+\begin{enumerate}
+\item[(a)] \textbf{CPU:} Executes instructions
+\item[(b)] \textbf{Flash:} Stores your program, even when power is off
+\item[(c)] \textbf{RAM:} Holds data temporarily when program runs
+\item[(d)] \textbf{Peripherals:} Basically connects hardware and use them to the program
+\end{enumerate}
+
+These details are covered in CISS 360 (Computer Systems and Assembly) and CISS 420 (Computer Architecture). They include how peripherals communicate with the controller through a system bus using memory-mapped I/O, the differences between Flash and RAM, and the logic operations showing how these memory types store data.
+
+
+Bare-Metal programming basically programs things on the register level through bit programming.\\
+The memory layout defines the address ranges allocated to Flash and SRAM, typically specified in the linker script.
+
+\textbf{Flash:} Starts at `0x08000000`, with a size of 512 KB, for storing program code and constants.
+\textbf{SRAM:} Starts at `0x20000000`, with a size of 96 KB (for this example), for runtime data, variables, and the stack.
+
+The startup code initializes the system, and the firmware configures the clocks, peripherals, timers, and communication interfaces through memory-mapped registers. In C, structs and pointers can represent these registers, allowing the program to access specific addresses and configure hardware by setting or clearing bits. These configurations enable the corresponding hardware functions.
+
+A struct can represent a memory-mapped hardware register or a group of registers at specific memory addresses. The order and data types of its members matter because they determine the memory layout and offsets, which must match the hardware's register map.
+
+Each register contains a fixed number of bits, with individual bits or groups of bits representing different configuration options.
+
+\subsection{STM32 documentation}
+Having the documentation for the specific microcontroller is really helpful to know how your memory-mapped hardware is mapped. for CCCS club we are currently using stm32f446 \href{https://www.st.com/resource/en/reference_manual/rm0390-stm32f446xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf}.
+
+there are some registers that the datasheet doesent show, so we check the ARM-cortex-m4 datasheet \href{https://stm32world.com/images/0/0f/DDI0403E_e_armv7m_arm.pdf}. I expect you to read all of them throughout and take down notes.
+
+\subsection{Reset and Clock Control}
+\subsubsection{Control Register}
+\subsubsection{Phase-Locked Loop Configuration Register}
+\subsubsection{}

@@ -1,0 +1,38 @@
+\section{Serial Communication}
+When creating project sometimes you would need to connect one or more sensors and sometimes microcontrollers to each other.
+
+There are multiple connection types, some devices can be connected multiple ways it just determines what the device can do and how you want to connect your devices
+
+We will be writing drivers for 4 types of communications and they are primarily wired, we might do someting on wireless but iono.
+
+
+\begin{enumerate}
+\item[(a)] UART
+\item[(b)] I2C
+\item[(c)] SPI
+\item[(d)] CAN
+\end{enumerate}
+
+
+Ill like to divide my code into different parts
+\begin{enumerate}
+\item[(a)] Register Structure: struct, bit fields, volatile varibales
+\item[(b)] Initialization: clock, start conditions, status register enabling, control register inits
+\item[(c)] Read/Write
+\end{enumerate}
+For these demonstration we are writing the drivers for a stm32f446 controller
+
+\subsubsection{preminary}
+Master devices initiates actions, controls timing or bus access and issues command.
+
+Slave responds to the requests, follows command, or synchronizes to signals provide by the master
+
+Polling, programmatic checking of a register.
+
+Interrupt, is the exception accepted whenever a register is changed.
+
+Full duplex, this is a phenomenon where both devices can send data to eachother simulatneously
+
+Half duplex
+
+Push button Pull up resistors

@@ -1,0 +1,384 @@
+\subsection{I2C}
+This is a more interesting one, lets assume you want to connect multiple sensors to uart bus, think of how to connect 5 sensors on an uart bus youll need to split or have a decoder to send signals to different devices so there would be an additional protocol to recieve address to send the signals. hughhh exusting right?
+
+I2C means inter intergrated ciruit is synchronous and allows multiple devices to be connected although its half duplex.
+I2C also uses two wires but this time one wire is used to transmit and recieve, thats why its half duplex cause you cant transmit and recieve at the same time, the other wire is the clock signal which synchronizes the data transfer.
+
+now the transferring protocol is a bit simple
+
+%% \subsubsection{start and stop condition}
+%% when a data transfer starts the data line goes low and the clock line goes high vice versa.
+
+%% \subsubsection{ack and nack}
+%% the connected device that wants to read or write data controller needs to send the address, so when there is an address match ack bit is enables if not the nack bit is enables
+
+\subsubsection{Start and Stop Condition}
+SDA normally only changes while SCL is low. A change on SDA while SCL is high is a special signal: a start is SDA going high to low while SCL is high, and a stop is SDA going low to high while SCL is high.
+
+\subsubsection{Addressing}
+
+\subsubsection{ACK and NACK}
+The controller always starts a transaction by sending the address and the R/W bit. After every byte there is a 9th clock pulse where the receiver answers: pulling SDA low is an ACK, and leaving SDA high is a NACK. If no device matches the address, nobody pulls SDA low, so the controller sees a NACK. When reading, the controller NACKs the last byte to end the transfer
+
+%% \subsubsection{Reading a register}
+
+%% \subsubsection{Clo}
+
+\subsubsection{Register Structure}
+
+\begin{Verbatim}
+struct i2c
+{
+    union
+    {
+        volatile uint32_t CR1;   // control register 1
+        struct
+        {
+            volatile uint32_t PE: 1;
+            volatile uint32_t SMBUS: 1;
+            volatile uint32_t :1;           // reserved
+            volatile uint32_t SMBTYPE: 1;   // SMBus type
+            volatile uint32_t ENARP: 1;     // ARP enable
+            volatile uint32_t ENPEC: 1;     // PEC enable
+            volatile uint32_t ENGCC: 1;     // General call enable
+            volatile uint32_t NOSTRETCH: 1; // Clock stretching disable
+            volatile uint32_t START: 1;     // Start generation
+            volatile uint32_t STOP: 1;      // Stop generation
+            volatile uint32_t ACK: 1;       // Acknowledge enable
+            volatile uint32_t POS: 1;       // Acknowledge/PEC position
+            volatile uint32_t PEC: 1;       // Packet error checking
+            volatile uint32_t ALERT: 1;     // SMBus alert
+            volatile uint32_t :1;           // reserved
+            volatile uint32_t SWRST: 1;     // Software reset
+            volatile uint32_t :16;          // 16bit padding
+        } CR1_b;
+    };
+
+    union
+    {
+        volatile uint32_t CR2;   // control register 2
+        struct
+        {
+            volatile uint32_t FREQ: 6;       // peripheral clock frequency
+            volatile uint32_t :2;            // reserved
+            volatile uint32_t ITERREN: 1;    // Error interrupt enable
+            volatile uint32_t ITEVTEN: 1;    // event interrupt enable
+            volatile uint32_t ITBUFEN: 1;    // Buffer interrupt enable
+            volatile uint32_t DMAEN: 1;      // DMA request enable
+            volatile uint32_t LAST: 1;       // DMA last transfer
+            volatile uint32_t : 3;           // reserved
+            volatile uint32_t :16;          // 16bit padding
+        } CR2_b;
+    };
+
+    union
+    {
+        volatile uint32_t OAR1;  // own address register 1
+        struct
+        {
+            volatile uint32_t ADD0: 1;        // interface address
+            volatile uint32_t ADD: 9;        // interface address
+            volatile uint32_t : 5;            // reserved
+            volatile uint32_t ADDMODE: 1;     // Addressing mode
+            volatile uint32_t :16;          // 16bit padding
+        } OAR1_b;
+    };
+
+    union
+    {
+        volatile uint32_t OAR2;  // own address register 2
+        struct
+        {
+            volatile uint32_t ENDUAL: 1;      // Dual addressing mode enable
+            volatile uint32_t ADD2: 7;        // interface address
+            volatile uint32_t : 8;            // reserved
+            volatile uint32_t :16;          // 16bit padding
+        } OAR2_b;
+    };
+
+    union
+    {
+        volatile uint32_t DR;    // data register
+        struct
+        {
+            volatile uint32_t DR: 8;           // data register
+            volatile uint32_t :8;              // reserved
+            volatile uint32_t :16;          // 16bit padding
+        } DR_b;
+    };
+
+    union
+    {
+        volatile uint32_t SR1;   // status register 1
+        struct
+        {
+            volatile uint32_t SB: 1;            // Start bit
+            volatile uint32_t ADDR: 1;          // Adress sent flag
+            volatile uint32_t BTF: 1;           // Byte transfer finished
+            volatile uint32_t ADD10: 1;         // 10 bit header sent
+            volatile uint32_t STOPF: 1;         // stop detection
+            volatile uint32_t :1;               // reserved
+            volatile uint32_t RxNE: 1;          // Data register not empy (reciever)
+            volatile uint32_t TxE: 1;           // Data register empty (transmitter)
+            volatile uint32_t BERR: 1;          // Bus error
+            volatile uint32_t ARLO: 1;          // Arbitration lost
+            volatile uint32_t AF: 1;            // Acknowledge failure
+            volatile uint32_t OVR: 1;           // Overrun/Underrun
+            volatile uint32_t PECERR: 1;        // PEC Error in reception
+            volatile uint32_t :1;               // reserved
+            volatile uint32_t TIMEOUT: 1;       // Timeout
+            volatile uint32_t SMBALERT: 1;      // SMBus alert
+            volatile uint32_t :16;          // 16bit padding
+        } SR1_b;
+    };
+
+    union
+    {
+        volatile uint32_t SR2;   // status register 2
+        struct
+        {
+            volatile uint32_t MSL: 1;            // Controller / target mode
+            volatile uint32_t BUSY: 1;           // Bus busy
+            volatile uint32_t TRA: 1;            // Transmitter/reciever
+            volatile uint32_t :1;                // reserved
+            volatile uint32_t GENCALL: 1;        // general call address
+            volatile uint32_t SMBDEFAULT: 1;
+            volatile uint32_t SMBHOST: 1;
+            volatile uint32_t DUALF: 1;
+            volatile uint32_t PEC: 8;
+            volatile uint32_t :16;          // 16bit padding
+        } SR2_b;
+    };
+
+    union
+    {
+        volatile uint32_t CCR;   // clock control register
+        struct
+        {
+            volatile uint32_t CCR: 12;
+            volatile uint32_t : 2;
+            volatile uint32_t DUTY: 1;
+            volatile uint32_t F_S: 1;
+            volatile uint32_t :16;          // 16bit padding
+        } CCR_b;
+    };
+
+    union
+    {
+        volatile uint32_t TRISE; // TRISE register
+        struct
+        {
+            volatile uint32_t TRISE: 6;
+            volatile uint32_t :10;
+            volatile uint32_t :16;          // 16bit padding
+        } TRISE_b;
+    };
+
+    union
+    {
+        volatile uint32_t FTLR;  // FTLR register
+        struct
+        {
+            volatile uint32_t DNF: 4;
+            volatile uint32_t ANOFF: 1;
+            volatile uint32_t :11;
+            volatile uint32_t :16;          // 16bit padding
+        };
+    };
+};
+
+#define I2C1 ((struct i2c *) 0x40005400)
+#define I2C2 ((struct i2c *) 0x40005800)
+#define I2C3 ((struct i2c *) 0x40005c00)
+\end{Verbatim}
+
+\subsubsection{Initializing}
+Enabling clock for the i2c, using the rcc i2c section, but it does depend on what i2c register you are using, for exaple if we are using i2c1 apb1enr\_b.i2c1en, if i2c2 apb1enr\_b.i2c2en, i2c3 apb1enr\_b.i2c3en. now translating into code
+\begin{Verbatim}
+if (i2c == I2C1)
+    RCC->APB1ENR_b.I2C1EN = 1;
+else if (i2c == I2C2)
+    RCC->APB1ENR_b.I2C2EN = 1;
+else if (i2c == I2C3)
+    RCC->APB1ENR_b.I2C3EN = 1;
+\end{Verbatim}
+
+but the peripheral pins is also dependent on the i2c bus. for example if you check the stm32 documentation, pinout and pin description section look for i2c1\_sda, i2c1\_sck
+
+so what i found is sda = pin('B', 7); scl = pin('B', 6);, there is prolly another extra pin but ill choose one. youll also see FMP\_I2C1\_xxx its called fast mode plus i2c, we wont worry about that. so we will ammend the code like this.
+
+\begin{Verbatim}
+uint16_t sda = 0;
+uint16_t scl = 0;
+uint8_t scl_af = 4, sda_af = 4;
+if (i2c == I2C1)
+{
+    RCC->APB1ENR_b.I2C1EN = 1;
+    sda = PIN('B', 9);
+    scl = PIN('B', 8);
+}
+else if (i2c == I2C2)
+{
+    RCC->APB1ENR_b.I2C2EN = 1;
+    scl = PIN('B', 10);
+    sda = PIN('B', 3); sda_af = 9;
+}
+else if (i2c == I2C3)
+{
+    RCC->APB1ENR_b.I2C3EN = 1;
+    scl = PIN('A', 8);
+    sda = PIN('C', 9);
+
+}
+\end{Verbatim}
+
+on the alternate function table we see the values of the pin outs.
+
+for i2c1 pb6 and pb7 have values of 4 and then check the values for the rest.
+
+After that we then configure the peripherals, we set those pins to alternative function mode. we already made functions in the gpio section.
+
+\begin{Verbatim}
+gpio_set_mode(sda, GPIO_MODE_AF);
+gpio_set_mode(scl, GPIO_MODE_AF);
+gpio_set_af(sda, sda_af);
+gpio_set_af(scl, scl_af);
+\end{Verbatim}
+
+Now after that we talked about open drains and pull up resistors so the pins need to be set as pull\_up and open drain also. if we havent talked about these function they should be fairly easy, pullup is at the port pull-up/pull-down register and set it as 01, and then the OTYPER which is the output type register set as 1 for open drain.
+
+\begin{Verbatim}
+gpio_set_open_drain(scl);
+gpio_set_open_drain(sdl);
+gpio_set_pull_up(scl);
+gpio_set_pull_up(sdl);
+\end{Verbatim}
+
+the exercise is to implement those functions.
+
+then we move to the control registers. these should be self explanatory peripheral enable (PE), software reset (SWRST), acknowledge enable which is to recieve ack bits from the peripheral after each bytes it recieved by the peripherals acknowledgements(ACK), frequency (FREQ) set as APB1\_FREQUENCY, clocked control register (CCR) set as freq/2, and the the hardware rise time TRISE which how long it takes the voltage to transition from a low level when pulled up through a resitor. set as freq + 1.
+
+\begin{Verbatim}
+i2c->CR1_b.SWRST   = 0;
+i2c->CR2_b.FREQ    = APB1_FREQUENCY / 10000000;
+i2c->CCR_b.CCR     =  APB1_FREQUENCY / (20000000);
+i2c->TRISE_b.TRISE = (APB1_FREQUENCY / 10000000) + 1;
+
+i2c->CR1_b.ACK     = 1;
+i2c->CR1_b.PE      = 1;
+\end{Verbatim}
+
+combine all and you get
+
+\begin{Verbatim}
+void i2c_init(struct i2c * i2c)
+{
+    uint16_t sda = 0;
+    uint16_t scl = 0;
+    uint8_t scl_af = 4, sda_af = 4;
+    if (i2c == I2C1)
+    {
+        RCC->APB1ENR_b.I2C1EN = 1;
+        sda = PIN('B', 9);
+        scl = PIN('B', 8);
+    }
+    else if (i2c == I2C2)
+    {
+        RCC->APB1ENR_b.I2C2EN = 1;
+        scl = PIN('B', 10);
+        sda = PIN('B', 3); sda_af = 9;
+    }
+    else if (i2c == I2C3)
+    {
+        RCC->APB1ENR_b.I2C3EN = 1;
+        scl = PIN('A', 8);
+        sda = PIN('C', 9);
+    
+    }
+    
+
+    gpio_set_mode(sda, GPIO_MODE_AF);
+    gpio_set_mode(scl, GPIO_MODE_AF);
+    gpio_set_af(sda, sda_af);
+    gpio_set_af(scl, scl_af);
+    gpio_set_open_drain(scl);
+    gpio_set_open_drain(sda);
+    gpio_set_pull_up(sda);
+    gpio_set_pull_up(scl);
+
+    i2c->CR1_b.SWRST = 0;
+
+    // Timing (assumes APB1 = 16 MHz, standard mode 100 kHz)
+    i2c->CR2_b.FREQ = APB1_FREQUENCY / 1000000;;       // APB1 clock in MHz
+    i2c->CCR_b.CCR = APB1_FREQUENCY / (2 * 100000);        // 16 MHz / (2 * 100 kHz)
+    i2c->TRISE_b.TRISE = (APB1_FREQUENCY / 1000000) + 1;    // (1000 ns / 62.5 ns) + 1
+
+    i2c->CR1_b.ACK = 1;
+    i2c->CR1_b.PE = 1;
+    
+}
+\end{Verbatim}
+
+\subsubsection{Reading register}
+lets assume we are reading from a target in a specific interanal address
+for example reading from a gyroscope from a lets say x register
+
+Now for this we will start with pseudocode
+
+first we wait for the bus to not be busy
+
+then we enable the ack and set the start bit
+
+then we wait for the start bit to be sent when its sent start bus becomes empty
+
+then we write the 7 bit address on the data register with a bit the tells it we are writing
+
+then we wait for the address sent flag to be sent, or acknowledge failure
+
+if its the case that acknowlegement was a failure we stop b
+
+and then we wait for the transfer buffer to be empty
+
+then we put the register in the data register
+
+and then wait for the byte transfer to finish
+
+then we start to read the buffer
+
+we start by setting the start bit
+
+and ofcource wait till its sent
+
+then put the addr into the data register but this time to read
+
+and ofcource wait till its sent and the acknowledgement is not a failure
+
+and then stop when it fails
+
+then
+for (0 -> length)
+    wait for the recieve is not empty
+    then put the value in the data register in the buffer
+
+then stop and ack should be set to 0
+
+easy right?
+
+\subsubsection{Writing register}
+now you do the write, remember the data frame, write the address and a write bit, wait till controller recieves ack, if there is a register in the device you want to write to write the address and then recieve ack after every byte or recieve stop after the last bit
+
+%% \subsubsection{Writing a Register}
+%% To write to a register, the master performs the following sequence:
+%% \begin{enumerate}
+%%     \item Send a \textbf{START} condition.
+%%     \item Send the 7-bit slave address followed by the R/W bit set to 0 (write). The slave responds with an \textbf{ACK}.
+%%     \item Send the \textbf{register address} (one byte) to select the register to write. The slave responds with an ACK.
+%%     \item Send the \textbf{data byte}. The slave responds with an ACK. If more bytes follow, the slave typically auto-increments the register address, and each byte is acknowledged.
+%%     \item After the last byte and its ACK, send a \textbf{STOP} condition to release the bus.
+%% \end{enumerate}
+%% For the MPU-6050, for example, writing \texttt{0x00} to the power management register \texttt{0x6B} wakes the device from sleep.
+
+write the code and test it.
+
+Exercise:
+Write a mpu6050 driver and test it with this schematic.
