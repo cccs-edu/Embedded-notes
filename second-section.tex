@@ -1,0 +1,9 @@
+\section{This is the second section}
+
+One very helpful linux command is
+\verb!find!.
+The following runs through the file system recursively starting with \verb!.!
+and prints all occurrences of \verb!"hello"!:
+\begin{Verbatim}[frame=single]
+find . -name '*.tex' -exec grep hello {} -nH \;
+\end{Verbatim}
