@@ -1,0 +1,213 @@
+% Preamble needs: \usepackage{enumitem}  \usepackage{fancyvrb}
+
+\subsection{RTOS}
+A real time operating system is an operating system that follows a time constraint. Time determinism is the most important aspect of an RTOS.
+
+Two types of constraints.
+\begin{enumerate}[(1)]
+  \item hard real time: delays are known or bounded, and a missed deadline is a system failure
+  \item soft real time: at least allows critical tasks to have priority over the other tasks, and an occasional missed deadline just means degraded performance
+\end{enumerate}
+
+If you know already about multitasking and multithreading (pretty important), good, but that's like a preliminary, \textbf{GO CHECK IT OUT}.
+
+\subsubsection{Traits for Selecting an OS}
+\begin{enumerate}[(1)]
+  \item scheduling algorithms supported
+  \item device driver frameworks
+  \item inter-process communication methods and control
+  \item preemption (time-based)
+  \item separate process address space
+  \item memory protection
+  \item memory footprint data (RAM) and also program size (ROM)
+  \item timing precision
+  \item debugging and tracing
+\end{enumerate}
+Do I know all that (NO), but we will talk about some of the stuff.\\
+You can write your own implementation of an RTOS, which is a good project, but we just want to use it, eh? But I'll talk about some of the features to better understand the system.
+
+\subsubsection{Tasks}
+Individual jobs that work in coordination with other tasks for a larger job. Easy enough, right?
+
+\subsubsection{Resources}
+Tasks require resources or access to resources
+\begin{enumerate}[(1)]
+  \item processor
+  \item stack
+  \item memory
+\end{enumerate}
+\ldots and so on.
+
+\subsubsection{Scheduling}
+As we know, parallel execution is created by scheduling.
+
+\begin{itemize}
+  \item multiprogramming: tasks run until finished or until they must wait for a resource
+  \item real time: tasks are scheduled and guaranteed to complete within strict timing specified
+  \item time sharing: tasks are interrupted or preempted after specified time slices
+\end{itemize}
+
+\subsubsection{Context Switching Overhead}
+Preemption requires saving the state of the process as it is running in the processor, called the context.
+
+Context is like the state of the CPU (PC, stack pointer, CPU registers, status registers).
+
+Saving the state of one process and loading another is called context switching.
+
+\subsubsection{Thread Safe Code}
+Thread safe code means a function can be called by multiple threads or processes at the same time without causing a problem (a race condition).
+
+A common use for thread safe code is shared resources. If you don't know why shared resources are a problem, think of when two different tasks or threads want to use a shared resource at the same time. Depending on how they are scheduled, the output of the resource could be different from when they are scheduled another way (race conditions). The part of the code that touches the shared resource is called the critical section.
+
+\paragraph{Mutex:} a mutex guards a resource so only one task uses it at a time. A task locks the mutex before entering the critical section and unlocks it after. Any other task that tries to lock it in the meantime has to wait. RTOSes usually add priority inheritance so a low priority task holding the mutex can't block a high priority task forever (priority inversion). Be careful, holding a mutex too long or locking two mutexes in different orders can lead to deadlock.
+
+\paragraph{Semaphore:} similar idea, but mainly used for signaling between tasks or counting available resources, rather than ownership of a resource.
+
+\paragraph{Communication Queue:} a queue lets tasks pass data to each other safely, and the OS handles the synchronization. For example, the sensor task can send readings to the telemetry task through a queue instead of both touching the same variable.
+
+\subsubsection{Task Control Block}
+Of course the OS runs on task control. Regular OSes have priority queues of tasks or processes, but an RTOS aims for deterministic, bounded timing. More will be explained later. A task control block is basically a structure that holds information about the task, and it is eventually stored in a queue (like the ready queue).
+
+\begin{Verbatim}
+struct TCB
+{
+    void (*taskPtr)(void * taskDataPtr);
+    void * taskDataPtr;
+    void * stackPtr;
+    unsigned short priority;
+    struct TCB * nextPtr;
+    struct TCB * prevPtr;
+};
+\end{Verbatim}
+
+What data structure does this remind you of?\\
+It has a priority, a function pointer, and a pointer for the parameters.
+Remember, a task shares resources with other tasks, has its own stack (hence the stack pointer), and most other TCBs have an id or a name field. If your answer was a doubly linked list node (it has both next and previous pointers) then you are right.
+
+\subsubsection{Flight Telemetry System}
+
+A good project you can work on to build up on. A lot of embedded systems use real-time operating systems, and one such system is a flight telemetry system. A telemetry system is basically a system that sends packets of the status of the flight.
+
+\paragraph{Project Description}
+Things that could go wrong:
+\begin{itemize}
+    \item Tasks hang
+    \item Shared data can get corrupted
+    \item Wireless data is lost or damaged
+\end{itemize}
+The question is: how does the system detect and respond?
+
+\paragraph{Tasks}
+To simulate this, write the following tasks:
+\begin{enumerate}
+    \item \textbf{Sensor Task:} simulates sensor data.
+    \item \textbf{Telemetry Task:} packs these values and usually sends them through a data link.
+    \item \textbf{Command Task:} lets you manually inject faults into the system.
+    \item \textbf{Watchdog Task:} does programmatic check-ins from the other tasks.
+    \item \textbf{Environment Task:} simulates how the sensor values change over time (e.g., altitude, speed, and temperature changing as the flight progresses).
+\end{enumerate}
+%% \subsection{RTOS}
+%% Real time operating system is an operating system that follows a time constraint. time determinism is the most important aspect of a RTOS.
+
+%% Two types of constraints.
+%% \begin{enumerate}
+%%   [(1)] hard real time: delays known or bounded
+%%   [(2)] soft real time: at least allows critical task to have priority over the other tasks
+%% \end{enumerate}
+
+%% if you know already about multitasking and multithreading (pretty important) but thats like a premilaary \textbf{GO CHECK IT OUT}
+
+%% \subsubsection{Traits for Selecting an OS}
+%% \begin{enumerate}
+%%   [(1)] scheduling algorithms supported
+%%   [(2)] device driver frameworks
+%%   [(3)] inter-process communication methods and control
+%%   [(4)] preempting (time-based)
+%%   [(5)] seperate process address space
+%%   [(6)] memory protextion
+%%   [(7)] memory footprint data (RAM) also its program size(ROM)
+%%   [(8)] timing precision
+%%   [(9)] debugging and tracing
+%% \end{enumerate}
+%% do i know allat (NO). but we will talk about some stuffs\\
+%% you can write your own implemetation of a RTOS which is a good project but we just want to use it eh? but ill talk about some of the features to better understand the system.
+
+%% \subsubsection{Tasks}
+%% Individual jobs that work in coordination with other task for a large job. easy enough right?
+
+%% \subsubsection{Resources}
+%% Tasks require resources or acces to resources
+%% \begin{enumerate}
+%%   [(1)] processor
+%%   [(2)] stack
+%%   [(3)] memory
+%%   .. and so on
+%% \end{enumerate}
+
+%% \subsubsection{Scheduling}
+%% as we know parallel execution is created by scheduling.
+
+%% multiprogramming: tasks run until finished or until they must wait for a resource
+%% real time: tasks are scheduled and guaranteed to complete with strict timeing specified
+%% time sharing: tasks are interrupted or preempted after specified time slices.
+
+%% \subsubsection{Context Switching Overhead}
+%% preempting requires saving the state of the process as it running in the processor called the context.
+
+%% context is like the state of the cpu (PC, stack pointer, cpu registers, status registers)
+
+%% saving the process of one process and loading of another is called context switching
+
+%% \subsubsection{Thread Safe Code}
+%% A function with safe code means other threads or processes can run safely the same time (race condition)
+
+%% there is a common use for for having thread safe code and that is for shared resources. if you dont know why shared resources is a problem think of when two different task or thread want to use a shared resources at the same time, now when its scheduled would the resource output be the same as when another its scheduled another way (race conditions).
+
+%% Mutex:
+
+%% mutex guard resources so one task uses at a time.
+
+%% Communication Queue:
+
+
+%% \subsubsection{Task Control Block}
+%% Ofcourse the OS runs on task control regular OS have a priority queue of tasks or proccess but in a RTOS we a bunch of priority queues more will be explained later. A task control block is basically a structure that holds information about the task that is eventually stored in a job queue.
+
+%% \begin{Verbatim}
+%% struct TCB
+%% {
+%%     void (*taskPtr)(void * taskDataPtr);
+%%     void * taskDataPtr;
+%%     void * stackPtr;
+%%     unsigned short priority;
+%%     struct TCB * nextPtr;
+%%     struct TCB * prevPtr;
+%% }
+%% \end{Verbatim}
+
+%% what data structure does this remind you of\\
+%% now it has a priority, a function pointer, pointer for the parameters,
+%% remember a task has a shared resource with other tasks, and most other tcb has an id or a name field. and if your answer was a linkedlist node then you are right
+
+%% \subsubsection{Flight Telemetry System}
+
+%% A good project you can work on to build up on. A lot of embedded systems use real-time operating systems, and one such system is a flight telemetry system. A telemetry system is basically a system that sends packets of the status of the flight.
+
+%% \paragraph{Project Description}
+%% Things that could go wrong:
+%% \begin{itemize}
+%%     \item Tasks hang
+%%     \item Shared data can get corrupted
+%%     \item Wireless data is lost or damaged
+%% \end{itemize}
+%% The question is: how does the system detect and respond?
+
+%% \paragraph{Tasks}
+%% To simulate this, write the following tasks:
+%% \begin{enumerate}
+%%     \item \textbf{Sensor Task:} simulates sensor data.
+%%     \item \textbf{Telemetry Task:} packs these values and usually sends them through a data link.
+%%     \item \textbf{Command Task:} lets you manually inject faults into the system.
+%%     \item \textbf{Watchdog Task:} does programmatic check-ins from the other tasks.
+%%     \item \textbf{Environment Task:} simulates how the sensor values change over time (e.g., altitude, speed, and temperature changing as the flight progresses).
+%% \end{enumerate}
