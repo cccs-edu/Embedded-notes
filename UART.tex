@@ -9,7 +9,7 @@ It is asynchronous because its not controlled by a clock signal wire. rather tra
 
 the baud rate defines the length of each bit as $\frac{1}{baudrate}$
 
-\subsubsection{UART Data Frame}
+\subsection{UART Data Frame}
 there is a start bit and a stop bit(might be more than one)
 
 start bit is a high signal to start the data frame
@@ -18,20 +18,20 @@ stop bit is a low signal maybe a bit longer than the regular bit. basically a pa
 
 a simple experiment you can do to understand data frame is to get a buffer and divide it by a certain rate, sometimes the string buffer cant be divided perfectly into the rate you made, we kinda dont care ngl, cause you'll pad it with zeros, so if this is a liows note it would be an exercise so .....
 
-\subsubsection{Transmission of Data}
+\subsection{Transmission of Data}
 the way data is transferred is basically queue comminication, but the buffer is the queue (FIFO buffer) and its usually one byte.
 where the value in the data register is changed based on a flag. which can be checked either with polling or an interrupt.
 
-\subsubsection{Buffer overflow}
+\subsection{Buffer overflow}
 sometimes the master sends data to the slave recieve buffer faster than it can be unloaded.
 
 to prevent overflow there is something called handshaking which can be implemented through additional hardware lines or software (i will not do this cause i dont know it).
 
 setting the stop/start bit, parity and baud rate to be the same for both ends of the communicatn
 
-\subsubsection{CODE}
+\subsection{CODE}
 for this demonstration we will be connecting to a serial print port 
-\subsubsubsection{Register Structure}
+\subsection{Register Structure}
 In stm32f446 we have  uart register blocks, ill suggest an assert to assert memory for the different uart blocks so the compiler tells you the memory is right before running the program.
 
 i am using bit fields to copy the structure of the documentation.

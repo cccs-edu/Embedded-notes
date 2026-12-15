@@ -6,25 +6,25 @@ I2C also uses two wires but this time one wire is used to transmit and recieve, 
 
 now the transferring protocol is a bit simple
 
-%% \subsubsection{start and stop condition}
+%% \subsection{start and stop condition}
 %% when a data transfer starts the data line goes low and the clock line goes high vice versa.
 
-%% \subsubsection{ack and nack}
+%% \subsection{ack and nack}
 %% the connected device that wants to read or write data controller needs to send the address, so when there is an address match ack bit is enables if not the nack bit is enables
 
-\subsubsection{Start and Stop Condition}
+\subsection{Start and Stop Condition}
 SDA normally only changes while SCL is low. A change on SDA while SCL is high is a special signal: a start is SDA going high to low while SCL is high, and a stop is SDA going low to high while SCL is high.
 
-\subsubsection{Addressing}
+\subsection{Addressing}
 
-\subsubsection{ACK and NACK}
+\subsection{ACK and NACK}
 The controller always starts a transaction by sending the address and the R/W bit. After every byte there is a 9th clock pulse where the receiver answers: pulling SDA low is an ACK, and leaving SDA high is a NACK. If no device matches the address, nobody pulls SDA low, so the controller sees a NACK. When reading, the controller NACKs the last byte to end the transfer
 
-%% \subsubsection{Reading a register}
+%% \subsection{Reading a register}
 
-%% \subsubsection{Clo}
+%% \subsection{Clo}
 
-\subsubsection{Register Structure}
+\subsection{Register Structure}
 
 \begin{Verbatim}
 struct i2c
@@ -192,7 +192,7 @@ struct i2c
 #define I2C3 ((struct i2c *) 0x40005c00)
 \end{Verbatim}
 
-\subsubsection{Initializing}
+\subsection{Initializing}
 Enabling clock for the i2c, using the rcc i2c section, but it does depend on what i2c register you are using, for exaple if we are using i2c1 apb1enr\_b.i2c1en, if i2c2 apb1enr\_b.i2c2en, i2c3 apb1enr\_b.i2c3en. now translating into code
 \begin{Verbatim}
 if (i2c == I2C1)
@@ -319,7 +319,7 @@ void i2c_init(struct i2c * i2c)
 }
 \end{Verbatim}
 
-\subsubsection{Reading register}
+\subsection{Reading register}
 lets assume we are reading from a target in a specific interanal address
 for example reading from a gyroscope from a lets say x register
 
@@ -364,10 +364,10 @@ then stop and ack should be set to 0
 
 easy right?
 
-\subsubsection{Writing register}
+\subsection{Writing register}
 now you do the write, remember the data frame, write the address and a write bit, wait till controller recieves ack, if there is a register in the device you want to write to write the address and then recieve ack after every byte or recieve stop after the last bit
 
-%% \subsubsection{Writing a Register}
+%% \subsection{Writing a Register}
 %% To write to a register, the master performs the following sequence:
 %% \begin{enumerate}
 %%     \item Send a \textbf{START} condition.
