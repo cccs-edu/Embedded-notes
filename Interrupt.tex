@@ -1,0 +1,147 @@
+\section{Interrupts and Events}
+From computer system and assembly ciss360 we talked about polling and interrupt, i will give a run down about in my words.\\
+Now lets say there we have a program running in our microcontroller and we want our program to detect certain status like, a bus line being empty, or a device was added to a bus, or an exception was thrown from the hardware basically anything that has to do with the hardware actions. ofcourse writing a firmware that uses these hardware statuses. now there are two ways to check these changes in status, the first way is polling and the second way is interrupt handling.
+
+\paragraph{Polling} is easy enough the programmatical checking for a change in the status of the certain action you want, like our serial communication drivers rn. we know the problems with this right and we kinda compacted it by setting a timer for the check. you know why this is bad right?
+
+\paragraph{Interrupt} is where everything gets interesting, when there is a status change the hardware stops the execution of the firmware and send an exception or an index. Robert what index are you talking about. the index is for something called a interrupt vector each entry holds a pointer to the code to be run for the specific index.
+
+easy enough?
+
+\subsection{Interrupt Vector}
+Now i am not sure about this section but when there are more than one interrupts each interrupt has a certain priority, there is a type of controller that basically controls the execution of these ISRs, now there is an important rule keep the ISR short, when those multiple interrupts arises a longer ISRs causes a delay called interrupt latency. could hurt real-time timing.
+
+BTW pointer to the code means function pointer, right? RIGHT??
+
+Now what should be on the vector, ofcourse you can go and check the documentaion chapter 10 or the interrupt and event section.
+
+\paragraph{System exceptions} (defined by the ARM core, the same on every Cortex-M)
+\begin{enumerate}
+  \item Reset
+  \item Non Maskable Interrupt (NMI)
+  \item HardFault
+  \item MemManage (memory management fault)
+  \item BusFault
+  \item UsageFault
+  \item SVCall (system service call)
+  \item DebugMon (debug monitor)
+  \item PendSV (pendable request for system service)
+  \item SysTick (system tick timer)
+\end{enumerate}
+
+\paragraph{Peripheral interrupts} (vendor specific, they depend on the chip)
+\begin{enumerate}
+  \item Window Watchdog interrupt
+  \item External interrupt lines
+  \item Direct Memory Access (DMA) stream global interrupts
+  \item Timer interrupts
+  \item ADC global interrupts
+  \item Other peripherals (UART, SPI, I2C, GPIO, \ldots)
+\end{enumerate}
+%% \subsubsection{Types of Vector ISR}
+%% \begin{enumerate}
+%%   \item Reset
+%%   \item Non Maskable interrupt
+%%   \item HardFault
+%%   \item BusFault
+%%   \item UsageFault
+%%   \item System Service Call
+%%   \item Debug Monitor
+%%   \item Pendable request for system service
+%%   \item Systick Timer
+%%   \item Window Watchdog Interrupt
+%%   \item External Interrupt lines
+%%   \item Direct Memory Access stream global interrupts
+%%   \item Timer interrupt
+%%   \item ADC global interrupts
+%%   \item Device Drivers
+%% \end{enumerate}
+\subsection{Nested Interrupt Controller (NVIC)}
+
+\subsection{External Interrupt/Event Controller}
+Construct the structure for the external interrupt.
+
+\subsection{Booting}
+\paragraph{Where does the vector table live?}
+The vector table is an array of addresses stored in memory, normally at the start of flash (the CPU expects it at address 0x00000000, and flash is mapped there at boot). The linker script and the startup code place it there. On reset, the CPU reads the first entry to set up the stack pointer, then reads the second entry (the Reset handler) and jumps to it. On Cortex-M3 and above the table can be moved, for example into RAM or to another flash address for a bootloader, by writing its new address to the vector Table offset register.
+
+\paragraph{Initializing the Vector Table}
+Easy pickings, we just write an array of function pointers.
+\begin{Verbatim}
+void (*vector[])(void) = {0, 0, 0, 0};
+\end{Verbatim}
+But this alone just puts the array wherever the compiler wants. We need the vector table to sit at the address the CPU expects, and that address is defined in the linker script. I have never done it any other way, but there is a keyword that sets an attribute on the given object, so we can tell the compiler which section the array goes to. What's that keyword?????
+
+\begin{Verbatim}
+__attribute__((section(".vector")))
+void (* const vector[])(void) = {0, 0, 0, 0};
+\end{Verbatim}
+The linker script then places the \texttt{.vector} section at the start of flash. Of course it's not all 0s, you have to define the entries (the first one is the initial stack pointer, then the Reset handler, and so on). That I'll leave to you, but remember to check the documentation and set the proper functions.
+
+The last thing I will talk about is default handlers. Every name in the table needs a definition for the firmware to link, even for interrupts you don't use. The best way is to define the default handlers as \texttt{weak}: if you write your own function with the same name somewhere else, yours replaces the weak one. If you only want to use a function defined in another file, you use the \texttt{extern} keyword to declare it. Easyyy?
+
+\begin{Verbatim}
+void Default_Handler(void) { while (1) {} }
+void UART_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+\end{Verbatim}
+
+\subsection{EXTI application (Button)}
+now now now. lets review the interrupt pipeline.
+firmware is chilling, then there is a change in status,
+then the firmware picks it up and runs a ISR
+easy?
+
+so we kinda just need to write the handler maybe more actually.
+
+a button is an external interrupt so we write a exti**_irq_handler
+
+now lets say the gpio for sending the signal is pc12, so the external interrupt line would be exi12
+
+\begin{Verbatim}
+void ext12_irq_handler(void)
+{
+    btn_state = gpio_read(PIN('C', 12));
+    btn_changed = 1;
+}
+\end{Verbatim}
+and in the main would look lik
+\begin{Verbatim}
+while (1)
+{
+    if (btn_change)
+    {
+        print("Button state changed: %d\n", btn_state);
+        btn_changed = 0;
+    }
+}
+\end{Verbatim}
+
+Easy enough right but this isnt complete, why? this is an external interrupt and we know that external interrupt line for gpio pin, a decoder is used, so we need to know if the signal is comming from a specific bank. so we need an if for the handler
+\begin{Verbatim}
+void ext12_irq_handler(void)
+{
+    if (exti_get_pending(PIN('C', 12)))
+    {
+        btn_state = gpio_read(PIN('C', 12));
+        btn_changed = 1;
+        exti_clear_pending(PIN('C', 12));
+    }
+}
+\end{Verbatim}
+
+now what are those functions?
+get pending and clear is just using the pending registers
+\begin{Verbatim}
+int exti_get_pending(uint16_t pin)
+{
+    uint8_t pin_num = (uint8_t)(PINNO(pin));
+    return (EXTI->PR & BIT(pin_num)) ?1 : 0;
+}
+\end{Verbatim}
+
+ill leave clear pending to you.
+
+but we are using a structure so we need to initialize it, ill leave it to you.
+
+Now lastly fo
+%% Let's review the interrupt pipeline. The firmware is chilling, running its normal code. There is a change in status in some hardware, and the hardware raises an interrupt request. The interrupt controller checks that the interrupt is enabled, checks its priority, and decides if it can run now or has to wait. The CPU then saves the context, uses the index to look up the address of the handler in the vector table, and jumps to the ISR. The ISR does the bare minimum and clears the interrupt flag, then returns. The context is restored and the firmware continues where it left off, as if nothing happened.
