@@ -2,56 +2,56 @@
 \contentsline {section}{\numberline {0.2}STM32 architecture}{4}{section.0.2}%
 \contentsline {subsection}{\numberline {0.2.1}Components of a MicroController}{4}{subsection.0.2.1}%
 \contentsline {subsection}{\numberline {0.2.2}STM32 documentation}{5}{subsection.0.2.2}%
-\contentsline {subsection}{\numberline {0.2.3}Reset and Clock Control}{5}{subsection.0.2.3}%
-\contentsline {subsubsection}{\nonumberline Control Register}{5}{subsubsection*.3}%
-\contentsline {subsubsection}{\nonumberline Phase-Locked Loop Configuration Register}{5}{subsubsection*.5}%
 \contentsline {section}{\numberline {0.3}Vocabulary}{5}{section.0.3}%
 \contentsline {subsection}{\numberline {0.3.1}Volatile}{5}{subsection.0.3.1}%
 \contentsline {section}{\numberline {0.4}Register Level vs Hardware Abstraction Layer(HAL)}{5}{section.0.4}%
 \contentsline {subsection}{\numberline {0.4.1}Register Level}{5}{subsection.0.4.1}%
 \contentsline {subsection}{\numberline {0.4.2}HAL}{5}{subsection.0.4.2}%
-\contentsline {section}{\numberline {0.5}Interrupts and Events}{5}{section.0.5}%
-\contentsline {paragraph}{\nonumberline Polling}{6}{paragraph*.9}%
-\contentsline {paragraph}{\nonumberline Interrupt}{6}{paragraph*.11}%
-\contentsline {subsection}{\numberline {0.5.1}Interrupt Vector}{6}{subsection.0.5.1}%
-\contentsline {paragraph}{\nonumberline System exceptions}{6}{paragraph*.13}%
-\contentsline {paragraph}{\nonumberline Peripheral interrupts}{7}{paragraph*.15}%
-\contentsline {subsection}{\numberline {0.5.2}Nested Interrupt Controller (NVIC)}{7}{subsection.0.5.2}%
-\contentsline {subsection}{\numberline {0.5.3}External Interrupt/Event Controller}{7}{subsection.0.5.3}%
-\contentsline {subsection}{\numberline {0.5.4}Booting}{7}{subsection.0.5.4}%
-\contentsline {paragraph}{\nonumberline Where does the vector table live?}{7}{paragraph*.17}%
-\contentsline {paragraph}{\nonumberline Initializing the Vector Table}{7}{paragraph*.19}%
-\contentsline {section}{\numberline {0.6}Timer Using Interrupts}{8}{section.0.6}%
-\contentsline {section}{\numberline {0.7}Driver Libary}{8}{section.0.7}%
-\contentsline {section}{\numberline {0.8}Serial Communication}{8}{section.0.8}%
-\contentsline {subsubsection}{\nonumberline preminary}{9}{subsubsection*.21}%
-\contentsline {subsection}{\numberline {0.8.1}UART}{9}{subsection.0.8.1}%
-\contentsline {subsection}{\numberline {0.8.2}UART Data Frame}{10}{subsection.0.8.2}%
-\contentsline {subsection}{\numberline {0.8.3}Transmission of Data}{10}{subsection.0.8.3}%
-\contentsline {subsection}{\numberline {0.8.4}Buffer overflow}{10}{subsection.0.8.4}%
-\contentsline {subsection}{\numberline {0.8.5}CODE}{10}{subsection.0.8.5}%
-\contentsline {subsection}{\numberline {0.8.6}Register Structure}{10}{subsection.0.8.6}%
-\contentsline {subsection}{\numberline {0.8.7}I2C}{16}{subsection.0.8.7}%
-\contentsline {subsection}{\numberline {0.8.8}Start and Stop Condition}{16}{subsection.0.8.8}%
-\contentsline {subsection}{\numberline {0.8.9}Addressing}{16}{subsection.0.8.9}%
-\contentsline {subsection}{\numberline {0.8.10}ACK and NACK}{16}{subsection.0.8.10}%
-\contentsline {subsection}{\numberline {0.8.11}Register Structure}{17}{subsection.0.8.11}%
-\contentsline {subsection}{\numberline {0.8.12}Initializing}{21}{subsection.0.8.12}%
-\contentsline {subsection}{\numberline {0.8.13}Reading register}{24}{subsection.0.8.13}%
-\contentsline {subsection}{\numberline {0.8.14}Writing register}{25}{subsection.0.8.14}%
-\contentsline {subsection}{\numberline {0.8.15}SPI}{25}{subsection.0.8.15}%
-\contentsline {subsection}{\numberline {0.8.16}RTOS}{25}{subsection.0.8.16}%
-\contentsline {subsubsection}{\nonumberline Traits for Selecting an OS}{26}{subsubsection*.23}%
-\contentsline {subsubsection}{\nonumberline Tasks}{26}{subsubsection*.25}%
-\contentsline {subsubsection}{\nonumberline Resources}{26}{subsubsection*.27}%
-\contentsline {subsubsection}{\nonumberline Scheduling}{26}{subsubsection*.29}%
-\contentsline {subsubsection}{\nonumberline Context Switching Overhead}{27}{subsubsection*.31}%
-\contentsline {subsubsection}{\nonumberline Thread Safe Code}{27}{subsubsection*.33}%
-\contentsline {paragraph}{\nonumberline Mutex:}{27}{paragraph*.35}%
-\contentsline {paragraph}{\nonumberline Semaphore:}{27}{paragraph*.37}%
-\contentsline {paragraph}{\nonumberline Communication Queue:}{28}{paragraph*.39}%
-\contentsline {subsubsection}{\nonumberline Task Control Block}{28}{subsubsection*.41}%
-\contentsline {subsubsection}{\nonumberline Flight Telemetry System}{28}{subsubsection*.43}%
-\contentsline {paragraph}{\nonumberline Project Description}{28}{paragraph*.45}%
-\contentsline {paragraph}{\nonumberline Tasks}{29}{paragraph*.47}%
+\contentsline {section}{\numberline {0.5}System Clock}{5}{section.0.5}%
+\contentsline {section}{\numberline {0.6}System Clock}{6}{section.0.6}%
+\contentsline {section}{\numberline {0.7}Interrupts and Events}{6}{section.0.7}%
+\contentsline {paragraph}{\nonumberline Polling}{6}{paragraph*.3}%
+\contentsline {paragraph}{\nonumberline Interrupt}{7}{paragraph*.5}%
+\contentsline {subsection}{\numberline {0.7.1}Interrupt Vector}{7}{subsection.0.7.1}%
+\contentsline {paragraph}{\nonumberline System exceptions}{7}{paragraph*.7}%
+\contentsline {paragraph}{\nonumberline Peripheral interrupts}{7}{paragraph*.9}%
+\contentsline {subsection}{\numberline {0.7.2}Nested Interrupt Controller (NVIC)}{8}{subsection.0.7.2}%
+\contentsline {subsection}{\numberline {0.7.3}External Interrupt/Event Controller}{8}{subsection.0.7.3}%
+\contentsline {subsection}{\numberline {0.7.4}Booting}{8}{subsection.0.7.4}%
+\contentsline {paragraph}{\nonumberline Where does the vector table live?}{8}{paragraph*.11}%
+\contentsline {paragraph}{\nonumberline Initializing the Vector Table}{8}{paragraph*.13}%
+\contentsline {subsection}{\numberline {0.7.5}EXTI application (Button)}{9}{subsection.0.7.5}%
+\contentsline {section}{\numberline {0.8}Timer Using Interrupts}{10}{section.0.8}%
+\contentsline {section}{\numberline {0.9}Driver Libary}{10}{section.0.9}%
+\contentsline {section}{\numberline {0.10}Serial Communication}{10}{section.0.10}%
+\contentsline {subsubsection}{\nonumberline preminary}{11}{subsubsection*.15}%
+\contentsline {subsection}{\numberline {0.10.1}UART}{11}{subsection.0.10.1}%
+\contentsline {subsection}{\numberline {0.10.2}UART Data Frame}{12}{subsection.0.10.2}%
+\contentsline {subsection}{\numberline {0.10.3}Transmission of Data}{12}{subsection.0.10.3}%
+\contentsline {subsection}{\numberline {0.10.4}Buffer overflow}{12}{subsection.0.10.4}%
+\contentsline {subsection}{\numberline {0.10.5}CODE}{13}{subsection.0.10.5}%
+\contentsline {subsection}{\numberline {0.10.6}Register Structure}{13}{subsection.0.10.6}%
+\contentsline {subsection}{\numberline {0.10.7}I2C}{18}{subsection.0.10.7}%
+\contentsline {subsection}{\numberline {0.10.8}Start and Stop Condition}{18}{subsection.0.10.8}%
+\contentsline {subsection}{\numberline {0.10.9}Addressing}{18}{subsection.0.10.9}%
+\contentsline {subsection}{\numberline {0.10.10}ACK and NACK}{18}{subsection.0.10.10}%
+\contentsline {subsection}{\numberline {0.10.11}Register Structure}{19}{subsection.0.10.11}%
+\contentsline {subsection}{\numberline {0.10.12}Initializing}{23}{subsection.0.10.12}%
+\contentsline {subsection}{\numberline {0.10.13}Reading register}{26}{subsection.0.10.13}%
+\contentsline {subsection}{\numberline {0.10.14}Writing register}{27}{subsection.0.10.14}%
+\contentsline {subsection}{\numberline {0.10.15}SPI}{27}{subsection.0.10.15}%
+\contentsline {subsection}{\numberline {0.10.16}RTOS}{27}{subsection.0.10.16}%
+\contentsline {subsubsection}{\nonumberline Traits for Selecting an OS}{28}{subsubsection*.17}%
+\contentsline {subsubsection}{\nonumberline Tasks}{28}{subsubsection*.19}%
+\contentsline {subsubsection}{\nonumberline Resources}{28}{subsubsection*.21}%
+\contentsline {subsubsection}{\nonumberline Scheduling}{29}{subsubsection*.23}%
+\contentsline {subsubsection}{\nonumberline Context Switching Overhead}{29}{subsubsection*.25}%
+\contentsline {subsubsection}{\nonumberline Thread Safe Code}{29}{subsubsection*.27}%
+\contentsline {paragraph}{\nonumberline Mutex:}{29}{paragraph*.29}%
+\contentsline {paragraph}{\nonumberline Semaphore:}{30}{paragraph*.31}%
+\contentsline {paragraph}{\nonumberline Communication Queue:}{30}{paragraph*.33}%
+\contentsline {subsubsection}{\nonumberline Task Control Block}{30}{subsubsection*.35}%
+\contentsline {subsubsection}{\nonumberline Flight Telemetry System}{30}{subsubsection*.37}%
+\contentsline {paragraph}{\nonumberline Project Description}{31}{paragraph*.39}%
+\contentsline {paragraph}{\nonumberline Tasks}{31}{paragraph*.41}%
 \providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

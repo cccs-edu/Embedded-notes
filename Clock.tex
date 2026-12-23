@@ -1,0 +1,25 @@
+\section{System Clock}
+There are 3 sources for the system clock in an STM32 controller.
+\begin{enumerate}
+  \item HSI (High Speed Internal) oscillator clock
+  \item HSE (High Speed External) oscillator clock
+  \item PLL (Phase-Locked Loop) clock
+\end{enumerate}
+You kind of don't need to know the difference in detail. HSI is built into the chip (it is what the chip runs on after reset), HSE is an external crystal that is more accurate, and the PLL takes one of those two and multiplies the frequency to get higher speeds. Switching from one clock to another is done to optimize power consumption (and speed or accuracy).
+
+The way I look at it, we need to know the frequency of the clock we are using and let it stay constant as we go on. So we create the reset and clock control (RCC) module, which selects the clock source and configures the PLL and the bus clocks, and the system clock module, which keeps track of the resulting frequency. Also, every peripheral's clock is off by default, so we must enable it in the RCC before using the peripheral.
+
+We need to know what a prescaler is. A prescaler divides a clock frequency by a set number to get a slower clock. For example, a 16 MHz clock with a prescaler of 16 gives 1 MHz. Prescalers are used to slow the system clock down for the buses, and inside timers to get a count rate we can actually use.
+
+\subsection{Reset and Clock Control}
+Ill leave the implementation for the structure for that.
+
+Same with the initializing system clock youll set enable for data cache, instruction cache, prefetch and latency to 5 wait states
+
+\paragraph{PLL\_N}
+PLLN is the multiplication factor of the PLL. The PLL first divides the input clock (HSI or HSE) by PLLM to get a small, clean frequency, then PLLN multiplies it up to a very high frequency, and finally PLLP divides it down to the system clock we actually want.
+
+\begin{Verbatim}
+SYSCLK = (input clock / PLLM) * PLLN / PLLP
+\end{Verbatim}
+For example, an 8 MHz crystal with PLLM = 8, PLLN = 336 and PLLP = 2 gives 168 MHz.
