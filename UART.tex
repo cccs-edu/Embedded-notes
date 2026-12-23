@@ -1,41 +1,50 @@
 \subsection{UART}
 
-UART means universal asynchronous Reciever Transimiter. This communication primarily utilize 2 wires one extra for the ground but we will only talk about the 2 wires.
+UART means \textbf{\underline{universal asynchronous reciever transmitter}}.
 
-The Slave Device (TX) -> Master Device (RX)
-The Slave Device (RX) <- Master Device (TX)
+%how should this actually be worded? "one extra for the ground", does that imply the other is solely for communicating? treat me like im dumb when i read these
+This communication primarily utilizes 2 wires: one extra for the ground but we will only talk about the 2 wires.
 
+%what does (RX), (TX) mean in this context? im going to assume receiver, transimtter respectively but i dont wanna jump to conclusions
+The Slave Device (TX) $\rightarrow$ Master Device (RX)
+The Slave Device (RX) $\leftarrow$ Master Device (TX)
+%"Baud rate is the number of signal changes (symbols) transmitted per second over a communication channel" should be included
 It is asynchronous because its not controlled by a clock signal wire. rather transmitted at a rate predetermined baud rate.
 
-the baud rate defines the length of each bit as $\frac{1}{baudrate}$
+The baud rate defines the length of each bit as $\frac{1}{baudrate}$
 
 \subsection{UART Data Frame}
-there is a start bit and a stop bit(might be more than one)
+%"might be"? we gotta know for sure if we're teaching them
+%google says: "begins with a logic-low start bit (0), followed by 5–9 data bits sent LSB first, an optional parity bit, and ends with one or more logic-high stop bits (1)"
+There is a start bit and a stop bit(might be more than one)
 
-start bit is a high signal to start the data frame
+Start bit is a high signal to start the data frame
 
-stop bit is a low signal maybe a bit longer than the regular bit. basically a pause between frames, allowing the next bit.
+Stop bit is a low signal maybe a bit longer than the regular bit. basically a pause between frames, allowing the next bit.
 
 a simple experiment you can do to understand data frame is to get a buffer and divide it by a certain rate, sometimes the string buffer cant be divided perfectly into the rate you made, we kinda dont care ngl, cause you'll pad it with zeros, so if this is a liows note it would be an exercise so .....
 
 \subsection{Transmission of Data}
-the way data is transferred is basically queue comminication, but the buffer is the queue (FIFO buffer) and its usually one byte.
-where the value in the data register is changed based on a flag. which can be checked either with polling or an interrupt.
+The way data is transferred is basically queue communication, but the buffer is the queue (FIFO buffer) and its usually one byte.
+
+Where the value in the data register is changed is based on a flag. It can be checked either with polling or an interrupt.
 
 \subsection{Buffer overflow}
-sometimes the master sends data to the slave recieve buffer faster than it can be unloaded.
+Sometimes the master sends data to the slave receive buffer \underline{faster than it can be unloaded}.
 
-to prevent overflow there is something called handshaking which can be implemented through additional hardware lines or software (i will not do this cause i dont know it).
+To prevent overflow there is something called \textbf{handshaking} which can be implemented through additional hardware lines or software (i will not do this cause i dont know it).
 
-setting the stop/start bit, parity and baud rate to be the same for both ends of the communicatn
+Setting the stop/start bit, parity and baud rate to be the same for both ends of the communication
 
 \subsection{CODE}
-for this demonstration we will be connecting to a serial print port 
+For this demonstration we will be connecting to a serial print port 
 \subsection{Register Structure}
-In stm32f446 we have  uart register blocks, ill suggest an assert to assert memory for the different uart blocks so the compiler tells you the memory is right before running the program.
+%probably add a link to the documentation here?
+In STM32-F446 we have UART register blocks, I suggest an assert to assert memory for the different UART blocks so the compiler tells you the memory is right before running the program.
 
-i am using bit fields to copy the structure of the documentation.
-
+I am using bit fields to copy the structure of the documentation.
+%needs more specific comments, this is a struct called uart but is it a data frame, does it manage communications, etc.
+%should also tell them how we plan on compiling / linking these projects and the necessary components required before starting so they dont waste their time
 \begin{Verbatim}
 struct uart
 {
@@ -175,6 +184,7 @@ void UART_init(struct uart * uart, unsigned long baud);
 \end{Verbatim}
 
 configure clock and gpio pins
+%is the # required? doesnt seem like a comment or necessary separator
 \begin{Verbatim}
 #
 af = 7;
@@ -215,6 +225,7 @@ gpio_set_af(tx, af);
 \end{Verbatim}
 
 set baud rates
+%stray #?
 \begin{Verbatim}
 # initialize control register
 uart->CR1 = 0;
@@ -254,3 +265,5 @@ void uart_write_char(struct uart * uart, char ch)
     uart->DR = (uint32_t)ch;  // data register in
 }
 \end{Verbatim}
+
+%need to add some examples here afterwards, just plug-n-play methods or functions that do something (ensuring that they have the required devices connected)

@@ -12,7 +12,7 @@
 \contentsline {subsection}{\numberline {0.4.2}HAL}{4}{subsection.0.4.2}%
 \contentsline {section}{\numberline {0.5}Driver Libary}{4}{section.0.5}%
 \contentsline {section}{\numberline {0.6}Serial Communication}{4}{section.0.6}%
-\contentsline {subsubsection}{\nonumberline preminary}{5}{subsubsection*.9}%
+\contentsline {subsubsection}{\nonumberline preliminary}{5}{subsubsection*.9}%
 \contentsline {subsection}{\numberline {0.6.1}UART}{5}{subsection.0.6.1}%
 \contentsline {subsection}{\numberline {0.6.2}UART Data Frame}{6}{subsection.0.6.2}%
 \contentsline {subsection}{\numberline {0.6.3}Transmission of Data}{6}{subsection.0.6.3}%
