@@ -10,7 +10,6 @@ LATEXRM = rm -f \
         latex.py
 
 main: 
-	python3 gen_chap.py
 	$(PDF)
 	$(LATEXRM)
 view:
