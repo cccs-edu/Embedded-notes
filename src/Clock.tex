@@ -1,4 +1,4 @@
-\section{System Clock}
+\chapter{System Clock}
 There are 3 sources for the system clock in an STM32 controller.
 \begin{enumerate}
   \item HSI (High Speed Internal) oscillator clock
@@ -11,7 +11,7 @@ The way I look at it, we need to know the frequency of the clock we are using an
 
 We need to know what a prescaler is. A prescaler divides a clock frequency by a set number to get a slower clock. For example, a 16 MHz clock with a prescaler of 16 gives 1 MHz. Prescalers are used to slow the system clock down for the buses, and inside timers to get a count rate we can actually use.
 
-\subsection{Reset and Clock Control}
+\mysection{Reset and Clock Control}
 Ill leave the implementation for the structure for that.
 
 Same with the initializing system clock youll set enable for data cache, instruction cache, prefetch and latency to 5 wait states
