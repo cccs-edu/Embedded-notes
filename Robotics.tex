@@ -1,8 +1,8 @@
-\section{Robotics}
+\chapter{Robotics}
 This is a fun one. If you've taken cosc450 the intro should be similar to the one in AI but for those who havent.
 \paragraph Think of your a robot has a computer that does more things. An humanoid robot tries to mimick you. so think of components of something that wants to mimick you.
 
-\subsection{Components of a Robot}
+\section{Components of a Robot}
 \begin{enumerate}
 \item Body: not necessary but just to hold the rest of the part together, why do you need skin
 \item Controller: The brain of the robot
@@ -11,7 +11,7 @@ This is a fun one. If you've taken cosc450 the intro should be similar to the on
 \item Actuators: the motors that make the effectors perform the action of the output
 \end{enumerate}
 
-\subsection{Feedback Loop}
+\section{Feedback Loop}
 We expect out robots to run forever. but ofcourse robot have functions or goals, lets say a robot needs to stop when its 5cm from an obstacle, what would you think the algorithm would be under a infinte loop?
 
 \begin{Verbatim}
@@ -26,7 +26,7 @@ Notice that the loop never ends, even when the robot has stopped. Stopping is ju
 
 This is the fundamental of robotics. The comparison stage is basically calculating the error, which the robot uses to correct itself. If you've taken COSC450, this is similar to gradient descent: we reduce the error step by step, and a step that is too big overshoots.
 
-\exercise
+%% \exercise
 Construct a 2 wheel car robot that avoids obstacles. It uses an ultrasonic sensor to check the distance in different directions, finds the direction with the most open space, and backtracks when it can't find any.
 
 Now let's say the robot moves way too close after the move stage. That is called overcorrecting: the correction was bigger than the error. So what are ways we can make sure the robot doesn't overcorrect?
@@ -56,7 +56,7 @@ Now let's say the robot moves way too close after the move stage. That is called
 %% \]
 % Preamble needs: \usepackage{amsmath}
 
-\subsection{PID}
+\section{PID}
 Let's start the mathematics. Let's look at a method to correct the robot's error. Nowwwwwww, let's start with the regular back and forth correction. First we can plot the error as a graph, and push the robot by the amount of the error:
 \[
   \text{push} = e(t)
@@ -77,21 +77,21 @@ One more problem: sometimes a small error stays because the proportional push is
 \]
 This is the integral push, and with all three terms we have a PID controller.
 
-\subsection{Path Planning}
-\subsection{Differential Drive}
-\subsection{LiDAR mapping}
-\subsection{Particle Filter}
-\subsection{Sensor Fusion}
-\subsection{Kalman Filter}
-\subsection{Machine Learning}
-\subsection{Reinforcement Learning}
-\subsection{Jacobian & manipulability}
-\subsection{Inverse Kinematics}
-\subsection{Denavit-Hartenberg frames}
-\subsection{Rotations & quaternions}
-\subsection{Inertia tensor}
-\subsection{Trajectory generation}
-\subsection{Manipulator dynamics}
-\subsection{DC motor & gearbox}
-\subsection{Grasping & friction cones}
-\subsection{Walking & ZMP}
+\section{Path Planning}
+\section{Differential Drive}
+\section{LiDAR mapping}
+\section{Particle Filter}
+\section{Sensor Fusion}
+\section{Kalman Filter}
+\section{Machine Learning}
+\section{Reinforcement Learning}
+\section{Jacobian \& manipulability}
+\section{Inverse Kinematics}
+\section{Denavit-Hartenberg frames}
+\section{Rotations \& quaternions}
+\section{Inertia tensor}
+\section{Trajectory generation}
+\section{Manipulator dynamics}
+\section{DC motor \& gearbox}
+\section{Grasping \& friction cones}
+\section{Walking \& ZMP}
