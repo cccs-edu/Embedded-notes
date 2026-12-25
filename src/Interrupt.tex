@@ -1,4 +1,4 @@
-\section{Interrupts and Events}
+\chapter{Interrupts and Events}
 From computer system and assembly ciss360 we talked about polling and interrupt, i will give a run down about in my words.\\
 Now lets say there we have a program running in our microcontroller and we want our program to detect certain status like, a bus line being empty, or a device was added to a bus, or an exception was thrown from the hardware basically anything that has to do with the hardware actions. ofcourse writing a firmware that uses these hardware statuses. now there are two ways to check these changes in status, the first way is polling and the second way is interrupt handling.
 
@@ -8,7 +8,7 @@ Now lets say there we have a program running in our microcontroller and we want 
 
 easy enough?
 
-\subsection{Interrupt Vector}
+\mysection{Interrupt Vector}
 Now i am not sure about this section but when there are more than one interrupts each interrupt has a certain priority, there is a type of controller that basically controls the execution of these ISRs, now there is an important rule keep the ISR short, when those multiple interrupts arises a longer ISRs causes a delay called interrupt latency. could hurt real-time timing.
 
 BTW pointer to the code means function pointer, right? RIGHT??
@@ -56,12 +56,12 @@ Now what should be on the vector, ofcourse you can go and check the documentaion
 %%   \item ADC global interrupts
 %%   \item Device Drivers
 %% \end{enumerate}
-\subsection{Nested Interrupt Controller (NVIC)}
+\mysection{Nested Interrupt Controller (NVIC)}
 
-\subsection{External Interrupt/Event Controller}
+\mysection{External Interrupt/Event Controller}
 Construct the structure for the external interrupt.
 
-\subsection{Booting}
+\mysection{Booting}
 \paragraph{Where does the vector table live?}
 The vector table is an array of addresses stored in memory, normally at the start of flash (the CPU expects it at address 0x00000000, and flash is mapped there at boot). The linker script and the startup code place it there. On reset, the CPU reads the first entry to set up the stack pointer, then reads the second entry (the Reset handler) and jumps to it. On Cortex-M3 and above the table can be moved, for example into RAM or to another flash address for a bootloader, by writing its new address to the vector Table offset register.
 
@@ -85,7 +85,7 @@ void Default_Handler(void) { while (1) {} }
 void UART_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 \end{Verbatim}
 
-\subsection{EXTI application (Button)}
+\mysection{EXTI application (Button)}
 now now now. lets review the interrupt pipeline.
 firmware is chilling, then there is a change in status,
 then the firmware picks it up and runs a ISR

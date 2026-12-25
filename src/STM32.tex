@@ -1,6 +1,6 @@
-\section{STM32 architecture}
+\chapter{STM32 architecture}
 STM32 is a family of 32-bit microcontrollers, a microcontroller is a small chip that store code and also executes it
-\subsection{Components of a MicroController}
+\mysection{Components of a MicroController}
 \begin{enumerate}
 \item[(a)] \textbf{CPU:} Executes instructions
 \item[(b)] \textbf{Flash:} Stores your program, even when power is off
@@ -23,7 +23,7 @@ A struct can represent a memory-mapped hardware register or a group of registers
 
 Each register contains a fixed number of bits, with individual bits or groups of bits representing different configuration options.
 
-\subsection{STM32 documentation}
+\mysection{STM32 documentation}
 Having the documentation for the specific microcontroller is really helpful to know how your memory-mapped hardware is mapped. for CCCS club we are currently using stm32f446 \href{https://www.st.com/resource/en/reference_manual/rm0390-stm32f446xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf}.
 
 there are some registers that the datasheet doesent show, so we check the ARM-cortex-m4 datasheet \href{https://stm32world.com/images/0/0f/DDI0403E_e_armv7m_arm.pdf}. I expect you to read all of them throughout and take down notes.
