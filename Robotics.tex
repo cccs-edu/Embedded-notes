@@ -1,0 +1,97 @@
+\section{Robotics}
+This is a fun one. If you've taken cosc450 the intro should be similar to the one in AI but for those who havent.
+\paragraph Think of your a robot has a computer that does more things. An humanoid robot tries to mimick you. so think of components of something that wants to mimick you.
+
+\subsection{Components of a Robot}
+\begin{enumerate}
+\item Body: not necessary but just to hold the rest of the part together, why do you need skin
+\item Controller: The brain of the robot
+\item Sensors: these are what feel the environment
+\item Effectors: the parts that act on the environment (wheels, arms, grippers)
+\item Actuators: the motors that make the effectors perform the action of the output
+\end{enumerate}
+
+\subsection{Feedback Loop}
+We expect out robots to run forever. but ofcourse robot have functions or goals, lets say a robot needs to stop when its 5cm from an obstacle, what would you think the algorithm would be under a infinte loop?
+
+\begin{Verbatim}
+reach_dist(Robot r)
+    while (1)
+        percept = r.recieve_perecpt()
+        action = r.compare_state()
+        r.move_accordingly()
+\end{Verbatim}
+
+Notice that the loop never ends, even when the robot has stopped. Stopping is just the action chosen when the distance is 5cm or less, and if the obstacle moves away the robot reacts again. This is called a feedback loop: the action changes the environment, which changes the next percept, which changes the next action.
+
+This is the fundamental of robotics. The comparison stage is basically calculating the error, which the robot uses to correct itself. If you've taken COSC450, this is similar to gradient descent: we reduce the error step by step, and a step that is too big overshoots.
+
+\exercise
+Construct a 2 wheel car robot that avoids obstacles. It uses an ultrasonic sensor to check the distance in different directions, finds the direction with the most open space, and backtracks when it can't find any.
+
+Now let's say the robot moves way too close after the move stage. That is called overcorrecting: the correction was bigger than the error. So what are ways we can make sure the robot doesn't overcorrect?
+\begin{enumerate}
+  \item Make the speed proportional to the error (slow down as we get close)
+  \item Account for how fast the error is changing (this is the idea behind PID control)
+  \item Limit the maximum step size per loop
+  \item Allow a tolerance, so close enough counts as done
+  \item Start stopping early to leave room for braking
+  \item Sample often and average the sensor readings to reduce noise
+\end{enumerate}
+
+%% \subsection{PID}
+%% Lets start mathematics.
+%% Lets look at a method to correct the robot error. nowwwwwww lets start with the regular back and forth correction.
+%% first we can plot the error as a graph
+%% \[
+%% \textt{push} = \textt{error}
+%% \]
+%% Make sense right? this is the regular correction but doesnt cover overcorrection. so lets reduce it with a certain number that represents how much we shrink the error.
+%% \[
+%% \textt{push} = \textt{kp} * \textt{error}
+%% \]
+%% This is porportional push. another problem is that this type of push only pushes when there is an error. sometimes a robotic system needs steady push, so we need a more dynamical push method so we add another constant multiplied with the derivative
+%% \[
+%% \textt{push} = \textt{kp} * \textt{error} + \textt{kd} * \frac{d}{dx}\textt{f(error)}
+%% \]
+% Preamble needs: \usepackage{amsmath}
+
+\subsection{PID}
+Let's start the mathematics. Let's look at a method to correct the robot's error. Nowwwwwww, let's start with the regular back and forth correction. First we can plot the error as a graph, and push the robot by the amount of the error:
+\[
+  \text{push} = e(t)
+\]
+Make sense, right? This is the regular correction, but it doesn't cover overcorrection. So let's reduce it with a constant that represents how much we shrink the error:
+\[
+  \text{push} = K_p \cdot e(t)
+\]
+This is the proportional push. The problem is that a robot with only this push can still overshoot, because by the time the error reaches zero it has momentum and carries on past the target. So we need a push that reacts to how fast the error is changing, and we add another constant multiplied by the derivative of the error:
+\[
+  \text{push} = K_p \cdot e(t) + K_d \cdot \frac{d\,e(t)}{dt}
+\]
+This is the derivative push. When the error is shrinking fast, this term pulls back and brakes the robot before it overshoots.
+
+One more problem: sometimes a small error stays because the proportional push is too weak to close it (friction, for example). Sometimes a robotic system needs a steady push that grows the longer the error lingers, so we add a third term that sums the error over time:
+\[
+  \text{push} = K_p \cdot e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d \cdot \frac{d\,e(t)}{dt}
+\]
+This is the integral push, and with all three terms we have a PID controller.
+
+\subsection{Path Planning}
+\subsection{Differential Drive}
+\subsection{LiDAR mapping}
+\subsection{Particle Filter}
+\subsection{Sensor Fusion}
+\subsection{Kalman Filter}
+\subsection{Machine Learning}
+\subsection{Reinforcement Learning}
+\subsection{Jacobian & manipulability}
+\subsection{Inverse Kinematics}
+\subsection{Denavit-Hartenberg frames}
+\subsection{Rotations & quaternions}
+\subsection{Inertia tensor}
+\subsection{Trajectory generation}
+\subsection{Manipulator dynamics}
+\subsection{DC motor & gearbox}
+\subsection{Grasping & friction cones}
+\subsection{Walking & ZMP}
