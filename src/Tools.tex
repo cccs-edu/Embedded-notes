@@ -1,0 +1,117 @@
+\chapter{Tools}
+
+There are many ways to identify, collect and analyze the signals emitted from MCU boards. One of the most useful ones is the \textbf{logic analyzer}.
+
+\section{Logic Analyzer}
+The logic analyzer we will be working with is the \textbf{Kingst LA1010} and can be found on amazon or similar retailers for roughly \$70. The software can be found here: \url{https://www.qdkingst.com/en}.
+
+\textbf{ { \Huge IMPORTANT: }} you must run this is administrator in windows, or go to the directory the software is extracted to and after installing, run \verb!sudo ./KingstVIS! otherwise the software doesn't have read access to the USB port your logic analyzer is connected to
+
+The following is a simple example to get your logic analyzer to work, so you can see it in action. We will go over more complex examples later.
+
+You will need the necessary files and software described in the first prerequisites chapter. The entirety of this code (save for two modified lines) are taken from \url{https://github.com/STM32World/stm32fun_bare-metal}, all credit goes to him.
+
+Here's some code:
+\begin{consolethree}
+/**
+ * Blink bare-metal STM32 example
+ */
+
+#include <stdint.h>
+#include <stdbool.h>
+
+#define BIT(x) (1UL << (x))
+#define PIN(bank, num) ((((bank) - 'A') << 8) | (num))
+#define PINNO(pin) (pin & 255)
+#define PINBANK(pin) (pin >> 8)
+
+struct rcc {
+    volatile uint32_t CR, PLLCFGR, CFGR, CIR, AHB1RSTR, AHB2RSTR, AHB3RSTR, RESERVED0, APB1RSTR, APB2RSTR, RESERVED1[2], AHB1ENR, AHB2ENR, AHB3ENR, RESERVED2, APB1ENR, APB2ENR, RESERVED3[2], AHB1LPENR, AHB2LPENR, AHB3LPENR, RESERVED4, APB1LPENR, APB2LPENR, RESERVED5[2], BDCR,
+        CSR, RESERVED6[2], SSCGR, PLLI2SCFGR;
+};
+
+#define RCC ((struct rcc*)0x40023800)
+
+struct gpio {
+    volatile uint32_t MODER, OTYPER, OSPEEDR, PUPDR, IDR, ODR, BSRR, LCKR, AFR[2];
+};
+
+#define GPIO(bank) ((struct gpio*)(0x40020000 + 0x400 * (bank)))
+
+// Enum values are per datasheet: 0, 1, 2, 3
+enum { GPIO_MODE_INPUT, GPIO_MODE_OUTPUT, GPIO_MODE_AF, GPIO_MODE_ANALOG };
+
+static inline void gpio_set_mode(uint16_t pin, uint8_t mode) {
+    struct gpio* gpio = GPIO(PINBANK(pin));  // GPIO bank
+    int n = PINNO(pin);                      // Pin number
+    gpio->MODER &= ~(3U << (n * 2));         // Clear existing setting
+    gpio->MODER |= (mode & 3) << (n * 2);    // Set new mode
+}
+
+static inline void gpio_write(uint16_t pin, bool val) {
+    struct gpio* gpio = GPIO(PINBANK(pin));
+    gpio->BSRR = (1U << PINNO(pin)) << (val ? 0 : 16);
+}
+
+static inline void spin(volatile uint32_t count) {
+    while (count--) (void)0;
+}
+
+int main(void) {
+    uint16_t led = PIN('C', 9);           
+    uint16_t led2 = PIN('C', 8);           
+
+    RCC->AHB1ENR |= BIT(PINBANK(led));     // Enable GPIO clock for LED
+    gpio_set_mode(led, GPIO_MODE_OUTPUT);  // Set blue LED to output mode
+        RCC->AHB1ENR |= BIT(PINBANK(led2));     // Enable GPIO clock for LED
+    gpio_set_mode(led2, GPIO_MODE_OUTPUT);  // Set blue LED to output mode
+
+    for (;;) {
+        gpio_write(led, true);
+        gpio_write(led2, true);
+        spin(999999);
+        gpio_write(led, false);
+        gpio_write(led2, false);
+        spin(999999);
+    }
+    return 0;
+}
+
+// Startup code
+__attribute__((naked, noreturn)) void _reset(void) {
+    extern long _sbss, _ebss, _sdata, _edata, _sidata;
+
+    for (long* dst = &_sbss; dst < &_ebss; dst++) *dst = 0;
+
+    for (long *dst = &_sdata, *src = &_sidata; dst < &_edata;) *dst++ = *src++;
+
+    main();
+
+    for (;;) (void)0;  // Infinite loop - should never be reached
+}
+
+extern void _estack(void);  // Defined in link.ld
+
+// 16 standard and 91 STM32-specific handlers
+__attribute__((section(".vectors"))) void (*const tab[16 + 91])(void) = {
+    _estack, _reset};  
+\end{consolethree}
+
+We won't explain this code right now, as it isn't important to understand until later. 
+Flash this code to your STM32, and then launch your Kingst software via the method described before the code snippet.
+
+Here is a reference image for SPECIFICALLY the STM32F446RE, your mileage may vary on different boards:
+
+\includegraphics[scale=0.5]{images/F446RE_PinOut.png}
+
+You will then need to do the following:
+\begin{itemize}
+\item locate a GND pin connection, and connect a GND pin to the GND connector slot on your LA1010
+\item use any CH port to connect to pin PC8, and any CH port to connect to PC9 (you probably just wanna use CH0, CH1 since its easier to see at the top of the software)
+\item go to KingstVIS and click the button with the circle around the triangle, this is continuous monitoring of the signal
+\end{itemize}
+
+If you see a line going up and down or movement on the channels you connected, congratulations! You're watching a signal be turned on and off in real time!
+\section{Oscilloscope}
+
+\section{Multimeter}
